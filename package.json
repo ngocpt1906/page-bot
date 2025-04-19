@@ -1,0 +1,42 @@
+{
+  "name": "page-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot with TypeScript",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "watch": "tsc -w",
+    "clean": "rimraf dist",
+    "prebuild": "yarn clean"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.0",
+    "@huggingface/inference": "^3.8.1",
+    "@types/express": "^5.0.1",
+    "axios": "^1.8.4",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mongodb": "^6.15.0",
+    "node-fetch": "2",
+    "node-telegram-bot-api": "^0.64.0",
+    "puppeteer": "^24.6.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "@types/node-fetch": "2",
+    "@types/node-telegram-bot-api": "^0.64.0",
+    "@types/puppeteer": "^7.0.4",
+    "rimraf": "^5.0.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": "git@github.com:ngocpt1906/page-bot.git",
+  "author": "Lucas Phan <49260650+ngocpt1906@users.noreply.github.com>",
+  "license": "MIT"
+}
