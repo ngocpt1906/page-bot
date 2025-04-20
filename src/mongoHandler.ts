@@ -6,7 +6,7 @@ dotenv.config();
 
 // MongoDB connection string from environment variables or default to localhost
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017";
-const DB_NAME = "vtc-tool";
+const DB_NAME = "page-bot";
 const COLLECTION_NAME = "codes";
 
 // Interface for the document structure

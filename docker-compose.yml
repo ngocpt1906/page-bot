@@ -11,7 +11,7 @@ services:
       - BOT_TOKEN=${BOT_TOKEN}
       - LOGIN_USERNAME=${LOGIN_USERNAME}
       - LOGIN_PASSWORD=${LOGIN_PASSWORD}
-      - MONGODB_URI=mongodb://page_bot:password@mongodb:27017/page-bot?authSource=admin
+      - MONGODB_URI=mongodb://page_bot:password@mongodb:27017/page-bot?authSource=page-bot
     depends_on:
       - mongodb
     restart: unless-stopped
