@@ -1,7 +1,7 @@
 import * as dotenv from "dotenv";
 import express from "express";
-import { initializeBrowser, closeBrowser } from "./crawler";
-import { initializeMongoDB, closeMongoDB } from "./mongoHandler";
+import { initializeBrowser, closeBrowser } from "./crawler/crawler";
+import { initializeMongoDB, closeMongoDB } from "./services/mongoHandler";
 import { createPageBot } from "./botFactory";
 
 // Load environment variables
