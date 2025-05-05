@@ -1,0 +1,4 @@
+export const FACEBOOK_AI_GROUP_IDS = [
+  '501826635825648',
+];
+
