@@ -15,8 +15,7 @@ app.use(express.json());
 const botToken = process.env.BOT_TOKEN;
 
 // Initialize services on startup
-const url = "https://facebook.com";
-Promise.all([initializeBrowser(url), initializeMongoDB()]).catch((error) => {
+Promise.all([initializeBrowser(), initializeMongoDB()]).catch((error) => {
   console.error("Failed to initialize services:", error);
 });
 

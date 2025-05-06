@@ -10,7 +10,7 @@
     "watch": "tsc -w",
     "clean": "rimraf dist",
     "prebuild": "yarn clean",
-    "test:crawler": "ts-node src/crawler/crawler.ts"
+    "test:crawler": "ts-node src/testCrawler.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.0",
