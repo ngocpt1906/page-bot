@@ -1,4 +1,4 @@
-import puppeteer, { Browser, Page } from "puppeteer";
+import puppeteer, { Browser, Page, ElementHandle } from "puppeteer";
 import * as dotenv from "dotenv";
 
 dotenv.config();
@@ -8,7 +8,7 @@ let browser: Browser | null = null;
 export async function initializeBrowser(): Promise<Page | null> {
   return new Promise(async (resolve, reject) => {
     browser = await puppeteer.launch({
-      headless: false,
+      headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
     if (!browser) return reject(new Error("Browser not initialized"));
@@ -47,6 +47,15 @@ export async function findAndClickElement(
     console.log("Clicked on the target element");
   }
 }
+export async function writeContent(
+  element: ElementHandle<Element>,
+  content: string
+): Promise<void> {
+  if (element) {
+    await element.type(content);
+    console.log("Typed content into the input element");
+  }
+}
 
 export async function goToGroup(page: Page, groupId: string): Promise<void> {
   await page.goto(`https://www.facebook.com/groups/${groupId}`, {
@@ -60,3 +69,32 @@ export async function closeBrowser(): Promise<void> {
     browser = null;
   }
 }
+
+export async function findElementByAttribute(
+  page: Page,
+  attributeName: string,
+  attributeValue: string
+): Promise<ElementHandle<Element> | null> {
+  const element = await page.waitForSelector(
+    `[${attributeName}="${attributeValue}"]`,
+    {
+      timeout: 10000, // 10 seconds timeout
+    }
+  );
+  if (element) {
+    console.log(`Found element with ${attributeName}="${attributeValue}"`);
+    return element;
+  }
+  return null;
+}
+
+export async function waitForText(page: Page, text: string, timeout: number = 10000): Promise<void> {
+  await page.waitForFunction(
+    (searchText) => document.body.innerText.includes(searchText),
+    { timeout },
+    text
+  );
+  console.log(`Text "${text}" appeared on the page`);
+}
+
+

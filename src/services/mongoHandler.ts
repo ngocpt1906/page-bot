@@ -23,11 +23,9 @@ interface Post {
   userId: number;
   chatId: number;
   keywords: string;
-  generatedContent: string;
-  images: Array<{
-    filename: string;
-    path: string;
-    mimeType: string;
+  generatedContent: Array<{
+    title: string;
+    content: string;
   }>;
   createdAt: Date;
   status: 'draft' | 'pending' | 'published';

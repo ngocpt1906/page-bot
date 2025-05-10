@@ -4,6 +4,8 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as dotenv from "dotenv";
 import { FileHandler } from "../services/fileHandler";
 import { createPost, updatePost } from "../services/mongoHandler";
+import { createFacebookPost } from "../crawler/createPost";
+import { FACEBOOK_AI_GROUP_IDS } from "../utils/common";
 
 dotenv.config();
 
@@ -28,11 +30,9 @@ interface Post {
   userId: number;
   chatId: number;
   keywords: string;
-  generatedContent: string;
-  images: Array<{
-    filename: string;
-    path: string;
-    mimeType: string;
+  generatedContent: Array<{
+    title: string;
+    content: string;
   }>;
 }
 
@@ -40,12 +40,10 @@ interface UserState {
   chatId: number;
   userId: number;
   postId?: string;
-  step: "awaiting_keywords" | "awaiting_images" | "complete";
-  generatedContent?: string;
-  images: Array<{
-    filename: string;
-    path: string;
-    mimeType: string;
+  step: "awaiting_keywords" | "complete";
+  generatedContent?: Array<{
+    title: string;
+    content: string;
   }>;
 }
 
@@ -89,7 +87,6 @@ export async function handlePostCommand(
     chatId,
     userId,
     step: "awaiting_keywords",
-    images: [],
   });
 
   await bot.sendMessage(chatId, "Vui lòng nhập từ khóa để tạo nội dung");
@@ -105,13 +102,8 @@ export async function handleMessage(
   if (!userState) return;
 
   try {
-    switch (userState.step) {
-      case "awaiting_keywords":
-        await handleKeywords(msg, bot, userState);
-        break;
-      case "awaiting_images":
-        await handleImages(msg, bot, userState);
-        break;
+    if (userState.step === "awaiting_keywords") {
+      await handleKeywords(msg, bot, userState);
     }
   } catch (error: any) {
     console.error("Error handling message:", error);
@@ -136,30 +128,58 @@ async function handleKeywords(
   try {
     await bot.sendMessage(chatId, "Đang tạo nội dung... Vui lòng đợi.");
 
-    const prompt = `Generate a social media post in Vietnamese language using these keywords: ${keywords}. 
-                   The post should be engaging, concise, and natural in Vietnamese. Make sure to use proper Vietnamese grammar and tone.
-                   If the keywords are in English, translate them appropriately into Vietnamese context.
-                   Tạo một bài đăng mạng xã hội bằng tiếng Việt với các từ khóa sau: ${keywords}.`;
+    const prompt = `Tạo ba bài đăng mạng xã hội bằng tiếng Việt với các từ khóa sau: ${keywords}. 
+    - Hãy xử dụng giọng điệu hài hước, bựa bựa một chút.
+    - Mỗi bài viết được đặt trong cặp dấu [] và chỉ trả về nội dung bài viết, không có gì khác.
+    - Mỗi bài viết dài khoảng 100 từ.
+    - Gắn tag #tuanhphantravel và keywords vào cuối bài viết.`;
 
     const generatedContent = await generateContentWithRetry(prompt);
+
+    // Parse the generated content into an array of posts with title and content
+    const posts = generatedContent
+      .split("[")
+      .filter((post) => post.trim())
+      .map((post) => {
+        const cleanPost = post.replace("]", "").trim();
+        // Split the post into title and content
+        const [title, ...contentParts] = cleanPost.split(".");
+        const content = contentParts.join("\n").trim();
+        return {
+          title: title.trim(),
+          content: content,
+        };
+      });
 
     const post: Post = await createPost({
       userId: userState.userId,
       chatId,
       keywords,
-      generatedContent,
-      images: [],
+      generatedContent: posts,
     });
 
     userState.postId = post._id?.toString();
-    userState.generatedContent = generatedContent;
-    userState.step = "awaiting_images";
+    userState.generatedContent = posts;
+    userState.step = "complete";
+    
+    // Send each post separately with title and content
+    for (const post of posts) {
+      await bot.sendMessage(chatId, `*${post.title}*\n\n${post.content}`, {
+        parse_mode: "Markdown",
+      });
+    }
 
-    await bot.sendMessage(chatId, generatedContent);
+    const randomPost = posts[Math.floor(Math.random() * posts.length)];
+
     await bot.sendMessage(
       chatId,
-      `Vui lòng gửi ảnh cho bài viết (tối đa ${MAX_IMAGES} ảnh).\nGửi /done khi hoàn tất.`
+      "Đã lưu bài viết của bạn. Đang post lên group..."
     );
+    await createFacebookPost(FACEBOOK_AI_GROUP_IDS[0], `*${randomPost.title}*\n\n${randomPost.content}`);
+
+    await bot.sendMessage(chatId, "Post lên group thành công.");
+
+    userStates.delete(chatId);
   } catch (error: any) {
     console.error("Error generating content:", error);
     await bot.sendMessage(
@@ -167,65 +187,5 @@ async function handleKeywords(
       "Không thể tạo nội dung từ các từ khóa của bạn. Vui lòng thử lại."
     );
     userStates.delete(chatId);
-  }
-}
-
-async function handleImages(
-  msg: Message,
-  bot: TelegramBot,
-  userState: UserState
-): Promise<void> {
-  const chatId = msg.chat.id;
-
-  if (msg.text === "/done") {
-    if (userState.images.length === 0) {
-      await bot.sendMessage(chatId, "Vui lòng gửi ít nhất một ảnh.");
-      return;
-    }
-
-    await bot.sendMessage(
-      chatId,
-      "Đã lưu bài viết của bạn. Chúng tôi sẽ xử lý và đăng lên mạng xã hội sau."
-    );
-    userState.step = "complete";
-    userStates.delete(chatId);
-    return;
-  }
-
-  if (!msg.photo || msg.photo.length === 0) {
-    await bot.sendMessage(
-      chatId,
-      "Vui lòng gửi ảnh hoặc gõ /done để hoàn tất."
-    );
-    return;
-  }
-
-  if (userState.images.length >= MAX_IMAGES) {
-    await bot.sendMessage(
-      chatId,
-      `Bạn đã đạt giới hạn ${MAX_IMAGES} ảnh. Gõ /done để hoàn tất.`
-    );
-    return;
-  }
-
-  try {
-    const photo = msg.photo[msg.photo.length - 1];
-    const uploadedImage = await fileHandler.downloadTelegramFile(
-      bot,
-      photo.file_id
-    );
-    userState.images.push(uploadedImage);
-
-    if (userState.postId) {
-      await updatePost(userState.postId, { images: userState.images });
-    }
-
-    await bot.sendMessage(
-      chatId,
-      `Đã lưu ảnh ${userState.images.length}/${MAX_IMAGES}.\nGửi thêm ảnh hoặc gõ /done để hoàn tất.`
-    );
-  } catch (error) {
-    console.error("Error handling image:", error);
-    await bot.sendMessage(chatId, "Không thể lưu ảnh. Vui lòng thử lại.");
   }
 }
