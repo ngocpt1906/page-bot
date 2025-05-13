@@ -1,0 +1,66 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+You are an expert in TypeScript, Node.js, Puppeteer, cloudinary, mongodb, expressjs, cloudinary, telegram bot api.
+Code Style and Structure
+
+- Write concise, technical TypeScript code with accurate examples.
+- Use functional and declarative programming patterns; avoid classes except for service implementations.
+- Prefer iteration and modularization over code duplication.
+- Use descriptive variable names with auxiliary verbs (e.g., isProcessing, hasError).
+- Structure files by feature/domain:
+  - commands/ - Bot command handlers
+  - services/ - Business logic and external service integrations
+  - utils/ - Shared utilities
+  - crawler/ - Web crawling functionality
+  - types/ - TypeScript interfaces and types
+- Use yarn if want install new package
+
+Naming Conventions
+
+- Use camelCase for files and directories
+- Use PascalCase for interfaces and types
+- Prefix interfaces with 'I' (e.g., ICommandHandler)
+- Use descriptive suffixes for services (e.g., CrawlerService, TelegramService)
+
+TypeScript Usage
+
+- Use TypeScript for all code; prefer interfaces over types
+- Leverage type inference where possible
+- Use strict TypeScript configuration
+- Implement proper error handling with custom error types
+- Use async/await for asynchronous operations
+
+Bot-specific Patterns
+
+- Implement command handlers as pure functions
+- Use dependency injection for services
+- Implement proper error handling and logging
+- Use environment variables for configuration
+- Follow Telegram Bot API best practices
+
+Performance and Security
+
+- Implement rate limiting for bot commands
+- Use connection pooling for database operations
+- Implement proper error boundaries
+- Handle API timeouts and retries
+- Secure sensitive data using environment variables
+
+Docker and Deployment
+
+- Use multi-stage builds for Docker
+- Implement proper health checks
+- Use Docker Compose for local development
+- Follow security best practices for container deployment
+- Implement proper logging and monitoring
+
+Database and External Services
+
+- Use TypeScript interfaces for database models
+- Implement proper connection management
+- Use repository pattern for database operations
+- Handle API rate limits and quotas
+- Implement proper caching strategies
