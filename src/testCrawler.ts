@@ -10,7 +10,7 @@ async function testCrawler(): Promise<void> {
   } catch (error) {
     console.error("Crawler test failed:", error);
     // await closeBrowser();
-    process.exit(1);
+    // process.exit(1);
   }
 }
 

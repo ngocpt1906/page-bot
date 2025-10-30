@@ -47,6 +47,24 @@ export async function findAndClickElement(
     console.log("Clicked on the target element");
   }
 }
+
+export async function findElement(
+  page: Page,
+  selector: string,
+): Promise<ElementHandle<Element> | null> {
+  const element = await page.waitForSelector(
+    selector,
+    {
+      timeout: 10000, // 10 seconds timeout
+    }
+  );
+  if (element) {
+    console.log(`Found element with ${selector}`);
+    return element;
+  }
+  return null;
+}
+
 export async function writeContent(
   element: ElementHandle<Element>,
   content: string
@@ -56,6 +74,7 @@ export async function writeContent(
     console.log("Typed content into the input element");
   }
 }
+
 
 export async function goToGroup(page: Page, groupId: string): Promise<void> {
   await page.goto(`https://www.facebook.com/groups/${groupId}`, {
@@ -69,6 +88,7 @@ export async function closeBrowser(): Promise<void> {
     browser = null;
   }
 }
+
 
 export async function findElementByAttribute(
   page: Page,

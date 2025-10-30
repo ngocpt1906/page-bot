@@ -1,5 +1,6 @@
 import {
   findAndClickElement,
+  findElement,
   findElementByAttribute,
   goToGroup,
   initializeBrowser,
@@ -17,13 +18,10 @@ export async function createFacebookPost(
   if (!page) return;
   await goToGroup(page, groupId);
   console.log("go to group");
-  await findAndClickElement(page, WRITE_SOMETHING_BUTTON);
-  console.log("click write something");
-  const textArea = await findElementByAttribute(
-    page,
-    "aria-label",
-    "Create a public post…"
-  );
+  const test = await findAndClickElement(page, WRITE_SOMETHING_BUTTON)
+  console.log("🚀 ~ createFacebookPost ~ test:", test)
+
+  const textArea = await findElement(page, TEXT_AREA);
   if (!textArea) return;
   await writeContent(textArea, content);
   const postButton = await findElementByAttribute(page, "aria-label", "Post");
