@@ -1,19 +1,6 @@
 version: '3.8'
 
 services:
-  admin-bot:
-    build: .
-    ports:
-      - "3004:3000"
-    env_file:
-      - .env
-    environment:
-      - BOT_TOKEN=${BOT_TOKEN}
-      - MONGODB_URI=mongodb://page_bot:password@mongodb:27017/page-bot?authSource=page-bot
-    depends_on:
-      - mongodb
-    restart: unless-stopped
-
   mongodb:
     image: mongo:latest
     ports:
@@ -27,6 +14,47 @@ services:
       - MONGO_INITDB_DATABASE=page-bot
     restart: unless-stopped
     command: mongod --auth
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - MONGODB_URI=mongodb://page_bot:password@mongodb:27017/page-bot?authSource=page-bot
+      - PORT=3000
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: apps/telegram-bot/Dockerfile
+    env_file:
+      - .env
+    environment:
+      - BACKEND_API_URL=http://backend:3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  admin-dashboard:
+    build:
+      context: .
+      dockerfile: apps/admin-dashboard/Dockerfile
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    environment:
+      - VITE_BACKEND_API_URL=http://localhost:3000
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   mongodb_data:
