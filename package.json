@@ -13,8 +13,6 @@
     "test:crawler": "ts-node src/testCrawler.ts"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.0",
-    "@huggingface/inference": "^3.8.1",
     "@types/express": "^5.0.1",
     "axios": "^1.8.4",
     "dotenv": "^16.5.0",

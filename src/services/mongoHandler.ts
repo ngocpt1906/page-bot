@@ -22,11 +22,7 @@ interface Code {
 interface Post {
   userId: number;
   chatId: number;
-  keywords: string;
-  generatedContent: Array<{
-    title: string;
-    content: string;
-  }>;
+  content: string;
   createdAt: Date;
   status: 'draft' | 'pending' | 'published';
 }

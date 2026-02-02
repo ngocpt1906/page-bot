@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-This project is a Telegram chat bot handler. It is built using typescript, nodejs, puppeteer, express, node-telegram-bot-api, docker, @google/generative-ai, mongodb to store data and other libraries. The bot is designed to handle various commands and interactions with users, providing a seamless experience.
+This project is a Telegram chat bot handler. It is built using typescript, nodejs, puppeteer, express, node-telegram-bot-api, docker, mongodb to store data and other libraries. The bot is designed to handle various commands and interactions with users, providing a seamless experience.
 The project is structured to be modular and maintainable, with a focus on reusability and separation of concerns.
 The bot is designed to be extensible, allowing for easy addition of new features and commands. The codebase follows best practices in terms of coding style, organization, and documentation.
-The bot is designed to help user generate post for social media, collect data, images from user, generate posts content via google generative ai, and store the data in mongodb, after that the bot will use puppeteer to post the content to social media.
+The bot lets users submit post content via Telegram; content is stored in mongodb and posted to social media (e.g. Facebook groups) using puppeteer.
 
 ## Key Directories
 

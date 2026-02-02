@@ -1,1 +1,1 @@
-export const FACEBOOK_AI_GROUP_IDS = ["dulichvietnam1"];
+export const FACEBOOK_GROUP_IDS = ["dulichvietnam1"];
